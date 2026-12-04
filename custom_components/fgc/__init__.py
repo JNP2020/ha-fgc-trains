@@ -42,6 +42,7 @@ from .const import (
     CONF_ENABLE_SKI,
     CONF_ENABLE_SKI_PARKING,
     CONF_ENABLE_WEBCAMS,
+    CONF_NO_BOARD_CAMERA,
     CONF_STATIONS,
     DOMAIN,
     FRONTEND_URL_BASE,
@@ -474,7 +475,10 @@ def _remove_stale_entities(
 
     board_prefix = f"{entry.entry_id}_board_"
     webcam_prefix = f"{entry.entry_id}_webcam_"
-    wanted_board_ids = {f"{board_prefix}{code}" for code in station_codes}
+    no_board = set(entry.options.get(CONF_NO_BOARD_CAMERA, []))
+    wanted_board_ids = {
+        f"{board_prefix}{code}" for code in station_codes if code not in no_board
+    }
 
     for entity_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
         unique_id = entity_entry.unique_id or ""

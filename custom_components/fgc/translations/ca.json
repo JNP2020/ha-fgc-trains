@@ -12,7 +12,8 @@
         "title": "Tria una estació",
         "description": "Tria la primera estació a monitorar. Més endavant en podràs afegir més des de les opcions de Configurar de la integració.",
         "data": {
-          "station_code": "Estació"
+          "station_code": "Estació",
+          "create_board_camera": "Crea una càmera de panell de sortides (per als ginys de la pantalla d'inici)"
         }
       },
       "reauth_confirm": {
@@ -48,7 +49,8 @@
           "add_station": "Afegir una estació",
           "remove_station": "Eliminar una estació",
           "api_key": "Actualitzar la clau API",
-          "settings": "Configuració"
+          "settings": "Configuració",
+          "board_cameras": "Càmeres de panell"
         }
       },
       "api_key": {
@@ -62,7 +64,8 @@
         "title": "Afegir estació/ons",
         "description": "Tria una o més estacions per començar a monitorar-les. Cadascuna tindrà els seus propis sensors de sortida.",
         "data": {
-          "station_code": "Estacions a afegir"
+          "station_code": "Estacions a afegir",
+          "create_board_camera": "Crea una càmera de panell de sortides (per als ginys de la pantalla d'inici)"
         }
       },
       "remove_station": {
@@ -83,6 +86,13 @@
           "enable_ski_parking": "Sensors d'aparcament de les estacions d'esquí",
           "enable_webcams": "Webcams de les estacions d'esquí com a càmeres",
           "enable_carbon_footprint": "Sensor de la petjada de carboni anual d'FGC"
+        }
+      },
+      "board_cameras": {
+        "title": "Càmeres de panell",
+        "description": "Tria quines estacions tenen càmera de panell de sortides. Desmarca les que ja uses amb el giny/targeta; se n'elimina l'entitat càmera.",
+        "data": {
+          "board_camera_stations": "Estacions amb càmera de panell"
         }
       }
     },
