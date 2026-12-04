@@ -22,6 +22,8 @@ from homeassistant.helpers.selector import (
 from .api import FgcApiClient, FgcApiError, FgcAuthError
 from .const import (
     CONF_API_KEY,
+    CONF_BOARD_CAMERA_STATIONS,
+    CONF_CREATE_BOARD_CAMERA,
     CONF_ENABLE_AIR_QUALITY,
     CONF_ENABLE_ALERTS,
     CONF_ENABLE_CARBON_FOOTPRINT,
@@ -29,6 +31,7 @@ from .const import (
     CONF_ENABLE_SKI,
     CONF_ENABLE_SKI_PARKING,
     CONF_ENABLE_WEBCAMS,
+    CONF_NO_BOARD_CAMERA,
     CONF_STATION_CODE,
     CONF_STATIONS,
     DOMAIN,
@@ -94,7 +97,14 @@ class FgcConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title="FGC Trains",
                 data={CONF_API_KEY: self._api_key},
-                options={CONF_STATIONS: [user_input[CONF_STATION_CODE]]},
+                options={
+                    CONF_STATIONS: [user_input[CONF_STATION_CODE]],
+                    CONF_NO_BOARD_CAMERA: (
+                        []
+                        if user_input.get(CONF_CREATE_BOARD_CAMERA, True)
+                        else [user_input[CONF_STATION_CODE]]
+                    ),
+                },
             )
 
         schema = vol.Schema(
@@ -104,7 +114,8 @@ class FgcConfigFlow(ConfigFlow, domain=DOMAIN):
                         options=_station_options(self._stations),
                         mode=SelectSelectorMode.DROPDOWN,
                     )
-                )
+                ),
+                vol.Required(CONF_CREATE_BOARD_CAMERA, default=True): bool,
             }
         )
         return self.async_show_form(step_id="station", data_schema=schema)
@@ -184,7 +195,13 @@ class FgcOptionsFlow(OptionsFlow):
     ) -> dict[str, Any]:
         return self.async_show_menu(
             step_id="init",
-            menu_options=["add_station", "remove_station", "api_key", "settings"],
+            menu_options=[
+                "add_station",
+                "remove_station",
+                "board_cameras",
+                "api_key",
+                "settings",
+            ],
         )
 
     async def async_step_api_key(
@@ -266,9 +283,20 @@ class FgcOptionsFlow(OptionsFlow):
             return self.async_abort(reason="cannot_connect")
 
         if user_input is not None:
-            updated = list(dict.fromkeys(current + user_input[CONF_STATION_CODE]))
+            added = user_input[CONF_STATION_CODE]
+            updated = list(dict.fromkeys(current + added))
+            no_camera = list(self.config_entry.options.get(CONF_NO_BOARD_CAMERA, []))
+            if user_input.get(CONF_CREATE_BOARD_CAMERA, True):
+                no_camera = [c for c in no_camera if c not in added]
+            else:
+                no_camera = list(dict.fromkeys(no_camera + added))
             return self.async_create_entry(
-                title="", data={**self.config_entry.options, CONF_STATIONS: updated}
+                title="",
+                data={
+                    **self.config_entry.options,
+                    CONF_STATIONS: updated,
+                    CONF_NO_BOARD_CAMERA: no_camera,
+                },
             )
 
         available = {code: info for code, info in stations.items() if code not in current}
@@ -283,7 +311,8 @@ class FgcOptionsFlow(OptionsFlow):
                         mode=SelectSelectorMode.DROPDOWN,
                         multiple=True,
                     )
-                )
+                ),
+                vol.Required(CONF_CREATE_BOARD_CAMERA, default=True): bool,
             }
         )
         return self.async_show_form(step_id="add_station", data_schema=schema)
@@ -298,8 +327,18 @@ class FgcOptionsFlow(OptionsFlow):
         if user_input is not None:
             to_remove = set(user_input[CONF_STATION_CODE])
             updated = [code for code in current if code not in to_remove]
+            no_camera = [
+                c
+                for c in self.config_entry.options.get(CONF_NO_BOARD_CAMERA, [])
+                if c not in to_remove
+            ]
             return self.async_create_entry(
-                title="", data={**self.config_entry.options, CONF_STATIONS: updated}
+                title="",
+                data={
+                    **self.config_entry.options,
+                    CONF_STATIONS: updated,
+                    CONF_NO_BOARD_CAMERA: no_camera,
+                },
             )
 
         runtime_data = getattr(self.config_entry, "runtime_data", None) or {}
@@ -320,3 +359,43 @@ class FgcOptionsFlow(OptionsFlow):
             }
         )
         return self.async_show_form(step_id="remove_station", data_schema=schema)
+
+    async def async_step_board_cameras(
+        self, user_input: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Choose which stations get a departure-board camera (the image
+        used by home-screen widgets). Unticked stations lose their camera."""
+        current = self.config_entry.options.get(CONF_STATIONS, [])
+        if not current:
+            return self.async_abort(reason="no_stations_configured")
+
+        if user_input is not None:
+            wanted = set(user_input[CONF_BOARD_CAMERA_STATIONS])
+            no_camera = [code for code in current if code not in wanted]
+            return self.async_create_entry(
+                title="",
+                data={**self.config_entry.options, CONF_NO_BOARD_CAMERA: no_camera},
+            )
+
+        runtime_data = getattr(self.config_entry, "runtime_data", None) or {}
+        stations = runtime_data.get("stations", {})
+        no_camera = set(self.config_entry.options.get(CONF_NO_BOARD_CAMERA, []))
+        options = [
+            SelectOptionDict(value=code, label=stations.get(code, {}).get("name", code))
+            for code in current
+        ]
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_BOARD_CAMERA_STATIONS,
+                    default=[c for c in current if c not in no_camera],
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=options,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        multiple=True,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(step_id="board_cameras", data_schema=schema)

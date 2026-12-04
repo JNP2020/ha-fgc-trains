@@ -12,7 +12,8 @@
         "title": "Tria ua estacion",
         "description": "Tria era prumèra estacion a susvelhar. Mès endavant ne poiràs apondre mès des des opcions de Configuracion dera integracion.",
         "data": {
-          "station_code": "Estacion"
+          "station_code": "Estacion",
+          "create_board_camera": "Crear ua camèra de panèl de sortides (entàs ginhs de la pantalha d'inici)"
         }
       },
       "reauth_confirm": {
@@ -40,7 +41,8 @@
           "add_station": "Apondre ua estacion",
           "remove_station": "Lheva ua estacion",
           "api_key": "Actualizar era clau API",
-          "settings": "Configuracion"
+          "settings": "Configuracion",
+          "board_cameras": "Camères de panèl"
         }
       },
       "api_key": {
@@ -54,7 +56,8 @@
         "title": "Apondre estacion(s)",
         "description": "Tria ua o mès estacions entà començar a susvelhar-les. Cada ua aurà es sòns pròpis sensors de sortida.",
         "data": {
-          "station_code": "Estacions a apondre"
+          "station_code": "Estacions a apondre",
+          "create_board_camera": "Crear ua camèra de panèl de sortides (entàs ginhs de la pantalha d'inici)"
         }
       },
       "remove_station": {
@@ -75,6 +78,13 @@
           "enable_ski_parking": "Sensors d'aparcament des estacions d'esquí",
           "enable_webcams": "Webcams des estacions d'esquí coma càmeres",
           "enable_carbon_footprint": "Sensor dera emprenta de carbòni anuau d'FGC"
+        }
+      },
+      "board_cameras": {
+        "title": "Camères de panèl",
+        "description": "Causís quines estacions an camèra de panèl de sortides. Desmarca es que usas ja damb eth ginh/tarjeta; s'eliminarà era camèra.",
+        "data": {
+          "board_camera_stations": "Estacions damb camèra de panèl"
         }
       }
     },

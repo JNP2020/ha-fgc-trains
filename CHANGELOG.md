@@ -4,6 +4,15 @@ All notable changes to this integration are documented here. Versions
 match `custom_components/fgc/manifest.json`. For the full history before
 2.14.0, see `git log`.
 
+## 2.18.0
+
+- New: choose whether a station gets a departure-board camera. Adding a station
+  (and the first-time setup) has a "Create a departure-board camera" checkbox,
+  and Configure -> Board cameras lets you change it for existing stations.
+  Unticked stations have their camera entity removed, so you no longer get a
+  camera and a widget/card for the same station. Default stays on; existing
+  setups are unchanged.
+
 ## 2.17.0
 
 Reliability fixes plus a few things that were missing. Nothing existing is

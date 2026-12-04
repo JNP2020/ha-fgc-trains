@@ -3,7 +3,8 @@ board images (for companion-app home-screen widgets).
 
 Webcams are off by default (Configure -> Settings -> "Show ski resort
 webcams as cameras"); each fetches its still image on demand. Board
-cameras are created automatically for every configured station (same
+cameras are created for every configured station unless it was opted out
+(add-station checkbox / Configure -> Board cameras) (same
 footprint as the departure sensors — no extra API calls, just rendered
 from data already being fetched).
 """
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
     from . import FgcConfigEntry
 
 from .board_camera import FgcBoardCamera
-from .const import CONF_STATIONS, DOMAIN
+from .const import CONF_NO_BOARD_CAMERA, CONF_STATIONS, DOMAIN
 from .extra_coordinators import Webcam, WebcamCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ async def async_setup_entry(
     board_entities = [
         FgcBoardCamera(coordinator, entry, code, stations.get(code, {}).get("name", code))
         for code in entry.options.get(CONF_STATIONS, [])
+        if code not in entry.options.get(CONF_NO_BOARD_CAMERA, [])
     ]
     if board_entities:
         async_add_entities(board_entities)

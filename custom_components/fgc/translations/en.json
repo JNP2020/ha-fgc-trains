@@ -12,7 +12,8 @@
         "title": "Choose a station",
         "description": "Pick the first station to monitor. You can add more later from the integration's Configure options.",
         "data": {
-          "station_code": "Station"
+          "station_code": "Station",
+          "create_board_camera": "Create a departure-board camera (for home-screen widgets)"
         }
       },
       "reauth_confirm": {
@@ -48,7 +49,8 @@
           "add_station": "Add a station",
           "remove_station": "Remove a station",
           "api_key": "Update API key",
-          "settings": "Settings"
+          "settings": "Settings",
+          "board_cameras": "Board cameras"
         }
       },
       "api_key": {
@@ -62,7 +64,8 @@
         "title": "Add station(s)",
         "description": "Pick one or more stations to start monitoring. Each gets its own departure sensor(s).",
         "data": {
-          "station_code": "Stations to add"
+          "station_code": "Stations to add",
+          "create_board_camera": "Create a departure-board camera (for home-screen widgets)"
         }
       },
       "remove_station": {
@@ -83,6 +86,13 @@
           "enable_ski_parking": "Ski resort parking sensors",
           "enable_webcams": "Ski resort webcams as cameras",
           "enable_carbon_footprint": "FGC's yearly carbon footprint sensor"
+        }
+      },
+      "board_cameras": {
+        "title": "Board cameras",
+        "description": "Choose which stations get a departure-board camera. Untick the ones where you use the widget/card instead; their camera entity is removed.",
+        "data": {
+          "board_camera_stations": "Stations with a board camera"
         }
       }
     },
